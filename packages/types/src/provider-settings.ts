@@ -20,6 +20,7 @@ import {
 	ioIntelligenceModels,
 	mistralModels,
 	moonshotModels,
+	ociGenaiModels,
 	openAiNativeModels,
 	qwenCodeModels,
 	rooModels,
@@ -150,6 +151,7 @@ export const providerNames = [
 	"virtual-quota-fallback",
 	"synthetic",
 	// kilocode_change end
+	"oci-genai",
 	"sambanova",
 	"vertex",
 	"xai",
@@ -472,6 +474,13 @@ const featherlessSchema = apiModelIdProviderModelSchema.extend({
 	featherlessApiKey: z.string().optional(),
 })
 
+const ociGenaiSchema = apiModelIdProviderModelSchema.extend({
+	ociGenaiApiKey: z.string().optional(),
+	ociGenaiBaseUrl: z.string().optional(),
+	ociGenaiRegion: z.string().optional(),
+	ociGenaiCompartmentId: z.string().optional(),
+})
+
 const ioIntelligenceSchema = apiModelIdProviderModelSchema.extend({
 	ioIntelligenceModelId: z.string().optional(),
 	ioIntelligenceApiKey: z.string().optional(),
@@ -533,6 +542,7 @@ export const providerSettingsSchemaDiscriminated = z.discriminatedUnion("apiProv
 	zaiSchema.merge(z.object({ apiProvider: z.literal("zai") })),
 	fireworksSchema.merge(z.object({ apiProvider: z.literal("fireworks") })),
 	featherlessSchema.merge(z.object({ apiProvider: z.literal("featherless") })),
+	ociGenaiSchema.merge(z.object({ apiProvider: z.literal("oci-genai") })),
 	ioIntelligenceSchema.merge(z.object({ apiProvider: z.literal("io-intelligence") })),
 	qwenCodeSchema.merge(z.object({ apiProvider: z.literal("qwen-code") })),
 	rooSchema.merge(z.object({ apiProvider: z.literal("roo") })),
@@ -579,6 +589,7 @@ export const providerSettingsSchema = z.object({
 	...zaiSchema.shape,
 	...fireworksSchema.shape,
 	...featherlessSchema.shape,
+	...ociGenaiSchema.shape,
 	...ioIntelligenceSchema.shape,
 	...qwenCodeSchema.shape,
 	...rooSchema.shape,
@@ -670,6 +681,7 @@ export const modelIdKeysByProvider: Record<TypicalProvider, ModelIdKey> = {
 	fireworks: "apiModelId",
 	synthetic: "apiModelId", // kilocode_change
 	featherless: "apiModelId",
+	"oci-genai": "apiModelId",
 	"io-intelligence": "ioIntelligenceModelId",
 	roo: "apiModelId",
 	"vercel-ai-gateway": "vercelAiGatewayModelId",
@@ -799,6 +811,11 @@ export const MODELS_BY_PROVIDER: Record<
 	},
 	xai: { id: "xai", label: "xAI (Grok)", models: Object.keys(xaiModels) },
 	zai: { id: "zai", label: "Zai", models: Object.keys(internationalZAiModels) },
+	"oci-genai": {
+		id: "oci-genai",
+		label: "OCI GenAI",
+		models: Object.keys(ociGenaiModels),
+	},
 
 	// Dynamic providers; models pulled from remote APIs.
 	glama: { id: "glama", label: "Glama", models: [] },
